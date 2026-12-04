@@ -16,7 +16,7 @@ variable "access_level" {
 variable "trusted_principal" {
   description = "The CoverOps identity that assumes the role."
   type        = string
-  default     = "arn:aws:iam::007576455930:user/coverops-control-plane"
+  default     = "arn:aws:iam::007576455930:role/CoverOpsControlPlane"
 }
 
 variable "role_name" {

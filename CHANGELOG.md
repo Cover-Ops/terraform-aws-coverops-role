@@ -2,6 +2,11 @@
 
 Semantic versions. Every release lists its sandbox test result.
 
+## 2.0.0 (2026-12-04)
+- **Breaking:** `trusted_principal` now defaults to the role `arn:aws:iam::007576455930:role/CoverOpsControlPlane`, not the IAM user `coverops-control-plane`. Roles made with an older version keep trusting the user until you upgrade and apply; CoverOps signs in through the role from now on.
+- To keep the old principal, set `trusted_principal = "arn:aws:iam::007576455930:user/coverops-control-plane"`.
+- Sandbox test: **not run yet**.
+
 ## 1.3.0 (2026-11-12)
 - Read-only policy adds `logs:DescribeLogGroups`: CoverOps finds CloudWatch log groups set to never expire.
 - Read-only policy adds `eks:ListNodegroups` and `eks:ListFargateProfiles`: CoverOps finds EKS clusters with nothing to run pods on.
