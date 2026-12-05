@@ -2,7 +2,7 @@
 
 A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your AWS account and find savings: read-only by default, protected by an External ID. It holds the same policy the CoverOps connect wizard and CloudFormation template show. Terraform ≥ 1.6 or OpenTofu ≥ 1.6, AWS provider 6.x. Apache 2.0.
 
-> Status: **v1.3.0, tested on 2026-11-14**: applied, re-planned with no changes and destroyed on a sandbox AWS account (ap-south-1), nothing left behind. Run `terraform plan` before you apply it to your account.
+> Status: **v2.0.0 (2026-12-04), untested: `terraform validate` passes, not yet applied to a sandbox AWS account.** v2.0.0 changes only the default `trusted_principal` (now the CoverOpsControlPlane role); v1.3.0 passed its sandbox run on 2026-11-14. Run `terraform plan` before you apply it to your account.
 
 ## What it creates
 
@@ -24,7 +24,7 @@ The role carries `Project` (default `coverops`), `Environment`, `Owner`, `CostCe
 
 ```hcl
 module "coverops" {
-  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v1.3.0"
+  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.0.0"
 
   external_id = "<the External ID from Cloud accounts → Add account>"
   environment = "production"
@@ -42,7 +42,7 @@ Then paste `module.coverops.role_arn` into CoverOps. Full example: [`examples/ba
 | `environment` | `production`, `staging` or `development` | required |
 | `owner` | Team or email that answers for this account | required |
 | `access_level` | `read_only`, or `read_write` for actions on resources tagged `coverops:managed=true` | `read_only` |
-| `trusted_principal` | The CoverOps identity that assumes the role | CoverOps' control plane |
+| `trusted_principal` | The CoverOps identity that assumes the role | CoverOps' control-plane role (`arn:aws:iam::007576455930:role/CoverOpsControlPlane`) |
 | `role_name` | Name of the role | `CoverOpsAccess` |
 | `project` | Value of the Project tag | `coverops` |
 | `cost_centre` | Budget line for the CostCentre tag | `engineering` |
