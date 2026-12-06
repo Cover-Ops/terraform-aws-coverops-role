@@ -31,6 +31,7 @@
         "cloudwatch:GetMetricData",
         "cloudwatch:ListMetrics",
         "logs:DescribeLogGroups",
+        "logs:ListTagsForResource",
         "ce:GetCostAndUsage",
         "ce:GetCostForecast",
         "ce:GetReservationCoverage",
@@ -43,7 +44,9 @@
         "eks:ListNodegroups",
         "eks:ListFargateProfiles",
         "autoscaling:DescribeAutoScalingGroups",
-        "tag:GetResources"
+        "tag:GetResources",
+        "route53:ListHostedZones",
+        "secretsmanager:ListSecrets"
       ],
       "Resource": "*"
     }

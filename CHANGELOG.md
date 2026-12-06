@@ -2,6 +2,12 @@
 
 Semantic versions. Every release lists its sandbox test result.
 
+## 2.1.0 (2026-12-06)
+- Read-only policy adds `route53:ListHostedZones` and `secretsmanager:ListSecrets`: CoverOps finds empty hosted zones and secrets nobody has read in 90 days.
+- Read-only policy adds `logs:ListTagsForResource`, which CoverOps already calls to see which never-expiring log groups you tagged `coverops:managed=true`.
+- No change to the trust policy or to anything that writes.
+- Sandbox test: **passed 2026-12-06** (apply, re-plan with no changes, destroy, nothing left).
+
 ## 2.0.0 (2026-12-04)
 - **Breaking:** `trusted_principal` now defaults to the role `arn:aws:iam::007576455930:role/CoverOpsControlPlane`, not the IAM user `coverops-control-plane`. Roles made with an older version keep trusting the user until you upgrade and apply; CoverOps signs in through the role from now on.
 - To keep the old principal, set `trusted_principal = "arn:aws:iam::007576455930:user/coverops-control-plane"`.

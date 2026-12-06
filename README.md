@@ -2,7 +2,7 @@
 
 A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your AWS account and find savings: read-only by default, protected by an External ID. It holds the same policy the CoverOps connect wizard and CloudFormation template show. Terraform ≥ 1.6 or OpenTofu ≥ 1.6, AWS provider 6.x. Apache 2.0.
 
-> Status: **v2.0.0 (2026-12-04), untested: `terraform validate` passes, not yet applied to a sandbox AWS account.** v2.0.0 changes only the default `trusted_principal` (now the CoverOpsControlPlane role); v1.3.0 passed its sandbox run on 2026-11-14. Run `terraform plan` before you apply it to your account.
+> Status: **v2.1.0, tested on 2026-12-06**: applied, re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. v2.1.0 adds three read-only actions (Route 53 hosted zones, Secrets Manager secrets, log group tags); trust and write are unchanged. Run `terraform plan` before you apply it to your account.
 
 ## What it creates
 
@@ -24,7 +24,7 @@ The role carries `Project` (default `coverops`), `Environment`, `Owner`, `CostCe
 
 ```hcl
 module "coverops" {
-  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.0.0"
+  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.1.0"
 
   external_id = "<the External ID from Cloud accounts → Add account>"
   environment = "production"
