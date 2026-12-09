@@ -2,6 +2,13 @@
 
 Semantic versions. Every release lists its sandbox test result.
 
+## 2.2.0 (2026-12-09)
+- Read-only policy adds read access for 13 more AWS services, so CoverOps can check them for waste: ElastiCache, OpenSearch, Redshift, DynamoDB, ECS, SageMaker, CloudFront, ECR, EFS, AWS Backup, VPC interface endpoints, Transit Gateway attachments and KMS keys. It also adds CloudWatch alarm reads, so alarms on deleted resources can be found.
+- Also adds `rds:DescribeDBSnapshots`, `lambda:ListProvisionedConcurrencyConfigs`, `route53:ListHealthChecks` and `s3:GetBucketVersioning`, for old database snapshots, idle provisioned concurrency, orphaned health checks and buckets that keep every old version.
+- Every new read-only action is `Describe*`, `List*` or `Get*`. No change to the trust policy.
+- **The optional write policy (`read_write`) catches up with the platform's Auto-fix actions**, which 2.1.0 did not carry: resizing volumes, log retention, tags, deleting snapshots, releasing Elastic IPs, a pre-delete snapshot and S3 lifecycle on `coverops-managed-*` buckets. Each write stays limited to resources tagged `coverops:managed=true` or named for CoverOps. The read-only policy is the default and is unaffected.
+- Sandbox test: **passed 2026-12-09** (apply, re-plan with no changes, destroy, nothing left).
+
 ## 2.1.0 (2026-12-06)
 - Read-only policy adds `route53:ListHostedZones` and `secretsmanager:ListSecrets`: CoverOps finds empty hosted zones and secrets nobody has read in 90 days.
 - Read-only policy adds `logs:ListTagsForResource`, which CoverOps already calls to see which never-expiring log groups you tagged `coverops:managed=true`.

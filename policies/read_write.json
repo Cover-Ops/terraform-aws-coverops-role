@@ -19,6 +19,7 @@
         "organizations:ListAccounts",
         "rds:DescribeDBInstances",
         "rds:DescribeDBClusters",
+        "rds:DescribeDBSnapshots",
         "s3:ListAllMyBuckets",
         "s3:GetBucketLocation",
         "s3:GetBucketTagging",
@@ -28,6 +29,7 @@
         "elasticloadbalancing:DescribeTargetHealth",
         "lambda:ListFunctions",
         "lambda:GetFunctionConfiguration",
+        "lambda:ListProvisionedConcurrencyConfigs",
         "cloudwatch:GetMetricData",
         "cloudwatch:ListMetrics",
         "logs:DescribeLogGroups",
@@ -46,6 +48,36 @@
         "autoscaling:DescribeAutoScalingGroups",
         "tag:GetResources",
         "route53:ListHostedZones",
+        "route53:ListHealthChecks",
+        "elasticache:DescribeCacheClusters",
+        "es:ListDomainNames",
+        "es:DescribeDomains",
+        "redshift:DescribeClusters",
+        "dynamodb:ListTables",
+        "dynamodb:DescribeTable",
+        "ecs:ListClusters",
+        "ecs:ListServices",
+        "ecs:DescribeServices",
+        "ecs:DescribeTaskDefinition",
+        "sagemaker:ListEndpoints",
+        "sagemaker:DescribeEndpoint",
+        "sagemaker:DescribeEndpointConfig",
+        "sagemaker:ListNotebookInstances",
+        "cloudfront:ListDistributions",
+        "ecr:DescribeRepositories",
+        "ecr:GetLifecyclePolicy",
+        "ecr:DescribeImages",
+        "elasticfilesystem:DescribeFileSystems",
+        "elasticfilesystem:DescribeLifecycleConfiguration",
+        "backup:ListBackupVaults",
+        "backup:ListBackupPlans",
+        "backup:ListRecoveryPointsByBackupVault",
+        "ec2:DescribeVpcEndpoints",
+        "ec2:DescribeTransitGatewayAttachments",
+        "cloudwatch:DescribeAlarms",
+        "kms:ListKeys",
+        "kms:DescribeKey",
+        "s3:GetBucketVersioning",
         "secretsmanager:ListSecrets"
       ],
       "Resource": "*"
@@ -59,8 +91,15 @@
         "ec2:ModifyInstanceAttribute",
         "ec2:CreateSnapshot",
         "ec2:DeleteVolume",
+        "ec2:ModifyVolume",
+        "logs:PutRetentionPolicy",
+        "logs:DeleteRetentionPolicy",
         "rds:StopDBInstance",
-        "rds:StartDBInstance"
+        "rds:StartDBInstance",
+        "ec2:CreateTags",
+        "ec2:DeleteTags",
+        "ec2:DeleteSnapshot",
+        "ec2:ReleaseAddress"
       ],
       "Resource": "*",
       "Condition": {
@@ -88,10 +127,33 @@
       "Action": [
         "ec2:CreateVolume"
       ],
-      "Resource": [
-        "arn:aws:ec2:*:*:volume/*",
-        "arn:aws:ec2:*::snapshot/*"
+      "Resource": "arn:aws:ec2:*:*:volume/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/coverops:managed": "true"
+        }
+      }
+    },
+    {
+      "Sid": "CoverOpsRestoreFromManagedSnapshot",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateVolume"
       ],
+      "Resource": "arn:aws:ec2:*::snapshot/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/coverops:managed": "true"
+        }
+      }
+    },
+    {
+      "Sid": "CoverOpsPreDeleteSnapshot",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateSnapshot"
+      ],
+      "Resource": "arn:aws:ec2:*::snapshot/*",
       "Condition": {
         "StringEquals": {
           "aws:RequestTag/coverops:managed": "true"
@@ -104,13 +166,53 @@
       "Action": [
         "ec2:CreateTags"
       ],
-      "Resource": "arn:aws:ec2:*:*:volume/*",
+      "Resource": [
+        "arn:aws:ec2:*:*:volume/*",
+        "arn:aws:ec2:*::snapshot/*"
+      ],
       "Condition": {
         "StringEquals": {
           "aws:RequestTag/coverops:managed": "true",
-          "ec2:CreateAction": "CreateVolume"
+          "ec2:CreateAction": [
+            "CreateVolume",
+            "CreateSnapshot"
+          ]
         }
       }
+    },
+    {
+      "Sid": "CoverOpsS3Lifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutLifecycleConfiguration"
+      ],
+      "Resource": "arn:aws:s3:::coverops-managed-*"
+    },
+    {
+      "Sid": "CoverOpsHealthWatch",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CoverOpsOffHoursSchedules",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:CreateSchedule",
+        "scheduler:DeleteSchedule",
+        "scheduler:GetSchedule"
+      ],
+      "Resource": "arn:aws:scheduler:*:*:schedule/default/coverops-*"
+    },
+    {
+      "Sid": "CoverOpsPassSchedulerRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:PassRole"
+      ],
+      "Resource": "arn:aws:iam::*:role/CoverOpsScheduler"
     }
   ]
 }
