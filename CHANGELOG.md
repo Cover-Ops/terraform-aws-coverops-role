@@ -2,6 +2,10 @@
 
 Semantic versions. Every release lists its sandbox test result.
 
+## 2.3.0 (2026-12-16)
+- Read-only policy adds `amplify:ListApps`, `amplify:ListBranches` and `amplify:ListJobs`, so CoverOps can price AWS Amplify Hosting apps (build minutes, data served) and find stale branches. All three are `List*`. No change to the trust policy or the write policy's scope.
+- Sandbox test: **passed 2026-12-16** (apply, re-plan with no changes, destroy, nothing left).
+
 ## 2.2.0 (2026-12-09)
 - Read-only policy adds read access for 13 more AWS services, so CoverOps can check them for waste: ElastiCache, OpenSearch, Redshift, DynamoDB, ECS, SageMaker, CloudFront, ECR, EFS, AWS Backup, VPC interface endpoints, Transit Gateway attachments and KMS keys. It also adds CloudWatch alarm reads, so alarms on deleted resources can be found.
 - Also adds `rds:DescribeDBSnapshots`, `lambda:ListProvisionedConcurrencyConfigs`, `route53:ListHealthChecks` and `s3:GetBucketVersioning`, for old database snapshots, idle provisioned concurrency, orphaned health checks and buckets that keep every old version.
