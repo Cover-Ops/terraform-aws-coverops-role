@@ -28,7 +28,6 @@
         "elasticloadbalancing:DescribeTargetGroups",
         "elasticloadbalancing:DescribeTargetHealth",
         "lambda:ListFunctions",
-        "lambda:GetFunctionConfiguration",
         "lambda:ListProvisionedConcurrencyConfigs",
         "cloudwatch:GetMetricData",
         "cloudwatch:ListMetrics",
@@ -91,7 +90,6 @@
       "Action": [
         "ec2:StopInstances",
         "ec2:StartInstances",
-        "ec2:ModifyInstanceAttribute",
         "ec2:CreateSnapshot",
         "ec2:DeleteVolume",
         "ec2:ModifyVolume",
@@ -108,6 +106,22 @@
       "Condition": {
         "StringEquals": {
           "aws:ResourceTag/coverops:managed": "true"
+        }
+      }
+    },
+    {
+      "Sid": "CoverOpsResizeTaggedInstance",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:ModifyInstanceAttribute"
+      ],
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/coverops:managed": "true"
+        },
+        "Null": {
+          "ec2:Attribute/InstanceType": "false"
         }
       }
     },

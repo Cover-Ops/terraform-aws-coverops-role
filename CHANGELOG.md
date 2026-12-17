@@ -2,6 +2,12 @@
 
 Semantic versions. Every release lists its sandbox test result.
 
+## 2.4.0 (2026-12-17)
+- Read-only policy drops `lambda:GetFunctionConfiguration`; CoverOps never called it (`lambda:ListFunctions` already returns what it reads).
+- Read-write policy: `ec2:ModifyInstanceAttribute` moves to its own statement and is allowed only when the request changes the instance type (`ec2:Attribute/InstanceType`) of an instance tagged `coverops:managed=true`. Auto-fix resize still works; changing user data, security groups or other attributes is refused.
+- README lists every read-write action and its limit, and notes that `ecs:DescribeTaskDefinition` can show task environment variables.
+- Sandbox test: **passed 2026-12-17** (read_write: apply, re-plan with no changes, destroy, nothing left).
+
 ## 2.3.0 (2026-12-16)
 - Read-only policy adds `amplify:ListApps`, `amplify:ListBranches` and `amplify:ListJobs`, so CoverOps can price AWS Amplify Hosting apps (build minutes, data served) and find stale branches. All three are `List*`. No change to the trust policy or the write policy's scope.
 - Sandbox test: **passed 2026-12-16** (apply, re-plan with no changes, destroy, nothing left).

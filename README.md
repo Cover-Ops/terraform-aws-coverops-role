@@ -2,7 +2,7 @@
 
 A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your AWS account and find savings: read-only by default, protected by an External ID. It holds the same policy the CoverOps connect wizard and CloudFormation template show. Terraform ≥ 1.6 or OpenTofu ≥ 1.6, AWS provider 6.x. Apache 2.0.
 
-> Status: **v2.3.0, tested on 2026-12-16**: applied, re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. v2.3.0 adds three read-only Amplify actions (`amplify:ListApps`, `ListBranches`, `ListJobs`); trust is unchanged. Run `terraform plan` before you apply it to your account.
+> Status: **v2.4.0, tested on 2026-12-17**: applied with `access_level = "read_write"` (so IAM accepted both policies), re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. v2.4.0 narrows the policies: read-only drops `lambda:GetFunctionConfiguration`, and read-write allows `ec2:ModifyInstanceAttribute` only to change the instance type of a tagged instance. Trust is unchanged. Run `terraform plan` before you apply it to your account.
 
 ## What it creates
 
@@ -10,12 +10,35 @@ A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your
 |---|---|---|
 | IAM role `CoverOpsAccess`, assumable only by CoverOps and only with your External ID, 1-hour sessions | CoverOps signs in without keys you'd have to hand over | Free |
 | Inline policy: read-only (default) | Lets CoverOps list resources, read metrics and read Cost Explorer, nothing more | Free |
-| Inline policy: read-write (only if you choose it) | Adds stop/start, snapshot, delete-volume and resize, but **only** on resources you tag `coverops:managed=true` | Free |
+| Inline policy: read-write (only if you choose it) | Adds the actions listed under [What read-write can change](#what-read-write-can-change), almost all **only** on resources you tag `coverops:managed=true` | Free |
 
 **Estimated monthly cost: ₹0** (estimate). Cost Explorer API requests CoverOps makes are billed to your account by AWS at $0.01 (about ₹1) each.
 
 ## What CoverOps can read
-EC2 (instances, volumes, snapshots, addresses, images, NAT gateways, reservations), your AWS Organization and its account list, RDS instances and clusters, S3 bucket names, location, tags and lifecycle rules (never object contents), load balancers, Lambda function settings, CloudWatch metrics, Cost Explorer costs, forecasts and recommendations, Savings Plans, EKS clusters, Auto Scaling groups, and resource tags. The full list is in [`policies/read_only.json`](policies/read_only.json).
+EC2 (instances, volumes, snapshots, addresses, images, NAT gateways, reservations), your AWS Organization and its account list, RDS instances and clusters, S3 bucket names, location, tags and lifecycle rules (never object contents), load balancers, the Lambda function list (with each function's settings, but not its environment variables or code), CloudWatch metrics, Cost Explorer costs, forecasts and recommendations, Savings Plans, EKS clusters, Auto Scaling groups, and resource tags. The full list is in [`policies/read_only.json`](policies/read_only.json).
+
+Be aware: `ecs:DescribeTaskDefinition` returns the whole task definition, **including the environment variables you set in it**. If you keep secrets there in plain text, CoverOps can read them; keep secrets in Secrets Manager or SSM Parameter Store (referenced by `secrets`), which this role cannot read.
+
+## What read-write can change
+Every action in [`policies/read_write.json`](policies/read_write.json) beyond the read-only list, and its limit:
+
+| Action | Limit |
+|---|---|
+| `ec2:StopInstances`, `ec2:StartInstances` | Instances tagged `coverops:managed=true` |
+| `ec2:ModifyInstanceAttribute` | Tagged instances, and only requests that change the instance type (resize); not user data, security groups or other attributes |
+| `ec2:CreateSnapshot` | Tagged volumes; the new snapshot must be created tagged `coverops:managed=true` |
+| `ec2:DeleteVolume`, `ec2:ModifyVolume` | Tagged volumes |
+| `ec2:DeleteSnapshot` | Tagged snapshots |
+| `ec2:ReleaseAddress` | Tagged Elastic IPs |
+| `ec2:CreateTags`, `ec2:DeleteTags` | Tagged resources; and tagging a new volume or snapshot `coverops:managed=true` while CoverOps creates it |
+| `ec2:CreateVolume` | Only volumes created tagged `coverops:managed=true`, from tagged snapshots (undoing a volume delete) |
+| `logs:PutRetentionPolicy`, `logs:DeleteRetentionPolicy` | Tagged log groups |
+| `rds:StopDBInstance`, `rds:StartDBInstance` | Tagged DB instances |
+| `autoscaling:UpdateAutoScalingGroup` | Auto Scaling groups tagged `coverops:managed=true` |
+| `s3:PutLifecycleConfiguration` | Only buckets **named** `coverops-managed-*` (S3 does not check tags for this action) |
+| `cloudwatch:DescribeAlarms` | Read only, to undo a change that sets off an alarm |
+| `scheduler:CreateSchedule`, `scheduler:DeleteSchedule`, `scheduler:GetSchedule` | Only schedules named `coverops-*` (off-hours stop/start) |
+| `iam:PassRole` | Only the `CoverOpsScheduler` role |
 
 ## Mandatory tags
 The role carries `Project` (default `coverops`), `Environment`, `Owner`, `CostCentre`, `ManagedBy` and `Kit`.
@@ -24,7 +47,7 @@ The role carries `Project` (default `coverops`), `Environment`, `Owner`, `CostCe
 
 ```hcl
 module "coverops" {
-  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.3.0"
+  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.4.0"
 
   external_id = "<the External ID from Cloud accounts → Add account>"
   environment = "production"

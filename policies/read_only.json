@@ -28,7 +28,6 @@
         "elasticloadbalancing:DescribeTargetGroups",
         "elasticloadbalancing:DescribeTargetHealth",
         "lambda:ListFunctions",
-        "lambda:GetFunctionConfiguration",
         "lambda:ListProvisionedConcurrencyConfigs",
         "cloudwatch:GetMetricData",
         "cloudwatch:ListMetrics",
