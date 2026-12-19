@@ -2,6 +2,10 @@
 
 Semantic versions. Every release lists its sandbox test result.
 
+## 2.5.0 (2026-12-20)
+- Read-only policy adds 13 actions so CoverOps can read and price more AWS services: `apprunner:ListServices`, `elasticbeanstalk:DescribeEnvironments`, `lightsail:GetBundles`, `lightsail:GetRelationalDatabaseBundles`, `lightsail:GetInstances`, `lightsail:GetDisks`, `lightsail:GetStaticIps`, `lightsail:GetRelationalDatabases`, `lightsail:GetLoadBalancers`, `kafka:ListClustersV2`, `mq:ListBrokers`, `kinesis:ListStreams` and `kinesis:DescribeStreamSummary`. Every one is `List*`, `Get*` or `Describe*`. The read-write policy carries the same reads; its write scope and the trust policy are unchanged.
+- Sandbox test: **passed 2026-12-20** (read_write: apply, re-plan with no changes, destroy, nothing left).
+
 ## 2.4.0 (2026-12-17)
 - Read-only policy drops `lambda:GetFunctionConfiguration`; CoverOps never called it (`lambda:ListFunctions` already returns what it reads).
 - Read-write policy: `ec2:ModifyInstanceAttribute` moves to its own statement and is allowed only when the request changes the instance type (`ec2:Attribute/InstanceType`) of an instance tagged `coverops:managed=true`. Auto-fix resize still works; changing user data, security groups or other attributes is refused.

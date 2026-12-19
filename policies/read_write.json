@@ -80,7 +80,20 @@
         "kms:ListKeys",
         "kms:DescribeKey",
         "s3:GetBucketVersioning",
-        "secretsmanager:ListSecrets"
+        "secretsmanager:ListSecrets",
+        "apprunner:ListServices",
+        "elasticbeanstalk:DescribeEnvironments",
+        "lightsail:GetBundles",
+        "lightsail:GetRelationalDatabaseBundles",
+        "lightsail:GetInstances",
+        "lightsail:GetDisks",
+        "lightsail:GetStaticIps",
+        "lightsail:GetRelationalDatabases",
+        "lightsail:GetLoadBalancers",
+        "kafka:ListClustersV2",
+        "mq:ListBrokers",
+        "kinesis:ListStreams",
+        "kinesis:DescribeStreamSummary"
       ],
       "Resource": "*"
     },
