@@ -2,7 +2,7 @@
 
 A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your AWS account and find savings: read-only by default, protected by an External ID. It holds the same policy the CoverOps connect wizard and CloudFormation template show. Terraform ≥ 1.6 or OpenTofu ≥ 1.6, AWS provider 6.x. Apache 2.0.
 
-> Status: **v2.6.0, tested on 2026-12-22**: applied with `access_level = "read_write"` (so IAM accepted the full policy), re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. v2.6.0 adds 44 read-only actions for security checks (CIS AWS Foundations Benchmark), GuardDuty findings, Compute Optimizer advice, health checks and seven more services; trust and the write scope are unchanged. Run `terraform plan` before you apply it to your account.
+> Status: **v2.7.0, tested on 2026-12-22**: applied with `access_level = "read_write"` and `allow_disk_encryption_fix = true` (so IAM accepted every policy), re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. We also checked on real AWS that each new action is refused on untagged resources. v2.7.0 adds four write actions for security fixes, limited to tagged resources, and one optional policy, off by default, for default disk encryption; trust and the read-only policy are unchanged. Run `terraform plan` before you apply it to your account.
 
 ## What it creates
 
@@ -37,6 +37,11 @@ Every action in [`policies/read_write.json`](policies/read_write.json) beyond th
 | `logs:PutRetentionPolicy`, `logs:DeleteRetentionPolicy` | Tagged log groups |
 | `rds:StopDBInstance`, `rds:StartDBInstance` | Tagged DB instances |
 | `autoscaling:UpdateAutoScalingGroup` | Auto Scaling groups tagged `coverops:managed=true` |
+| `ec2:RevokeSecurityGroupIngress`, `ec2:AuthorizeSecurityGroupIngress` | Tagged security groups (close SSH, RDP and database ports open to the internet, and undo it) |
+| `ec2:ModifyInstanceMetadataOptions` | Tagged instances (require IMDSv2, and undo it) |
+| `s3:PutBucketPublicAccessBlock` | Tagged buckets with [ABAC turned on](https://docs.aws.amazon.com/AmazonS3/latest/userguide/buckets-tagging-enable-abac.html). Without ABAC, S3 does not check tags and AWS refuses the change |
+| `s3:GetBucketAbac` | Read only, to see whether ABAC is on |
+| `ec2:EnableEbsEncryptionByDefault`, `ec2:DisableEbsEncryptionByDefault` | **Off by default.** Only with `allow_disk_encryption_fix = true`. AWS cannot limit these by tag: they switch a whole region |
 | `s3:PutLifecycleConfiguration` | Only buckets **named** `coverops-managed-*` (S3 does not check tags for this action) |
 | `cloudwatch:DescribeAlarms` | Read only, to undo a change that sets off an alarm |
 | `scheduler:CreateSchedule`, `scheduler:DeleteSchedule`, `scheduler:GetSchedule` | Only schedules named `coverops-*` (off-hours stop/start) |
@@ -49,7 +54,7 @@ The role carries `Project` (default `coverops`), `Environment`, `Owner`, `CostCe
 
 ```hcl
 module "coverops" {
-  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.6.0"
+  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.7.0"
 
   external_id = "<the External ID from Cloud accounts → Add account>"
   environment = "production"
@@ -67,6 +72,7 @@ Then paste `module.coverops.role_arn` into CoverOps. Full example: [`examples/ba
 | `environment` | `production`, `staging` or `development` | required |
 | `owner` | Team or email that answers for this account | required |
 | `access_level` | `read_only`, or `read_write` for actions on resources tagged `coverops:managed=true` | `read_only` |
+| `allow_disk_encryption_fix` | Let CoverOps turn on default disk encryption for a region after you approve it (`read_write` only) | `false` |
 | `trusted_principal` | The CoverOps identity that assumes the role | CoverOps' control-plane role (`arn:aws:iam::007576455930:role/CoverOpsControlPlane`) |
 | `role_name` | Name of the role | `CoverOpsAccess` |
 | `project` | Value of the Project tag | `coverops` |

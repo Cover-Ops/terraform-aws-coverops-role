@@ -157,7 +157,11 @@
         "ec2:CreateTags",
         "ec2:DeleteTags",
         "ec2:DeleteSnapshot",
-        "ec2:ReleaseAddress"
+        "ec2:ReleaseAddress",
+        "ec2:RevokeSecurityGroupIngress",
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:ModifyInstanceMetadataOptions",
+        "s3:PutBucketPublicAccessBlock"
       ],
       "Resource": "*",
       "Condition": {
@@ -267,6 +271,14 @@
       "Effect": "Allow",
       "Action": [
         "cloudwatch:DescribeAlarms"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CoverOpsReadBucketAbac",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketAbac"
       ],
       "Resource": "*"
     },

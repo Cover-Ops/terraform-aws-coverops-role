@@ -13,6 +13,12 @@ variable "access_level" {
   }
 }
 
+variable "allow_disk_encryption_fix" {
+  description = "Let CoverOps turn on default disk encryption for a region after you approve it (read_write only). AWS cannot limit this by tag."
+  type        = bool
+  default     = false
+}
+
 variable "trusted_principal" {
   description = "The CoverOps identity that assumes the role."
   type        = string

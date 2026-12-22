@@ -38,3 +38,11 @@ resource "aws_iam_role_policy" "coverops" {
   role   = aws_iam_role.coverops.id
   policy = file("${path.module}/policies/${var.access_level}.json")
 }
+
+# Optional and off by default: a switch for a whole region, which AWS cannot limit by tag.
+resource "aws_iam_role_policy" "disk_encryption" {
+  count  = var.access_level == "read_write" && var.allow_disk_encryption_fix ? 1 : 0
+  name   = "CoverOpsDiskEncryption"
+  role   = aws_iam_role.coverops.id
+  policy = file("${path.module}/policies/disk_encryption.json")
+}
