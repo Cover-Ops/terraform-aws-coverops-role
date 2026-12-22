@@ -2,7 +2,7 @@
 
 A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your AWS account and find savings: read-only by default, protected by an External ID. It holds the same policy the CoverOps connect wizard and CloudFormation template show. Terraform ≥ 1.6 or OpenTofu ≥ 1.6, AWS provider 6.x. Apache 2.0.
 
-> Status: **v2.5.0, tested on 2026-12-20**: applied with `access_level = "read_write"` (so IAM accepted the full policy), re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. v2.5.0 adds 13 read-only actions so CoverOps can read App Runner, Elastic Beanstalk, Lightsail, MSK, Amazon MQ and Kinesis; trust is unchanged. Run `terraform plan` before you apply it to your account.
+> Status: **v2.6.0, tested on 2026-12-22**: applied with `access_level = "read_write"` (so IAM accepted the full policy), re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. v2.6.0 adds 44 read-only actions for security checks (CIS AWS Foundations Benchmark), GuardDuty findings, Compute Optimizer advice, health checks and seven more services; trust and the write scope are unchanged. Run `terraform plan` before you apply it to your account.
 
 ## What it creates
 
@@ -15,7 +15,9 @@ A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your
 **Estimated monthly cost: ₹0** (estimate). Cost Explorer API requests CoverOps makes are billed to your account by AWS at $0.01 (about ₹1) each.
 
 ## What CoverOps can read
-EC2 (instances, volumes, snapshots, addresses, images, NAT gateways, reservations), your AWS Organization and its account list, RDS instances and clusters, S3 bucket names, location, tags and lifecycle rules (never object contents), load balancers, the Lambda function list (with each function's settings, but not its environment variables or code), CloudWatch metrics, Cost Explorer costs, forecasts and recommendations, Savings Plans, EKS clusters, Auto Scaling groups, and resource tags. The full list is in [`policies/read_only.json`](policies/read_only.json).
+EC2 (instances, volumes, snapshots, addresses, images, NAT gateways, reservations), your AWS Organization and its account list, RDS instances and clusters, S3 bucket names, location, tags and lifecycle rules (never object contents), load balancers, the Lambda function list (with each function's settings, but not its environment variables or code), CloudWatch metrics, Cost Explorer costs, forecasts and recommendations, Savings Plans, EKS clusters, Auto Scaling groups, and resource tags.
+
+Since v2.6.0 it also reads what the security checks need: IAM user names, their access key IDs, ages and last use (never a secret key), whether they have MFA and a password, the password policy, security group rules, CloudTrail, Config, flow log and encryption settings, whether buckets are public, certificate names and expiry dates, GuardDuty findings, and service limits. It lists VPN connections, Global Accelerator, FSx, DMS, WorkSpaces, EMR and MemoryDB. AWS returns the user name with each WorkSpace; CoverOps does not store it. The full list is in [`policies/read_only.json`](policies/read_only.json).
 
 Be aware: `ecs:DescribeTaskDefinition` returns the whole task definition, **including the environment variables you set in it**. If you keep secrets there in plain text, CoverOps can read them; keep secrets in Secrets Manager or SSM Parameter Store (referenced by `secrets`), which this role cannot read.
 
@@ -47,7 +49,7 @@ The role carries `Project` (default `coverops`), `Environment`, `Owner`, `CostCe
 
 ```hcl
 module "coverops" {
-  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.5.0"
+  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.6.0"
 
   external_id = "<the External ID from Cloud accounts → Add account>"
   environment = "production"
