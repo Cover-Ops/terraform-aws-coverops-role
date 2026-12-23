@@ -90,7 +90,7 @@ Then paste `module.coverops.role_arn` into CoverOps. Full example: [`examples/ba
 ## Good to know
 - Apply it once per AWS account you connect. IAM is global, so the region doesn't matter.
 - Without the External ID, anyone who learned the role's ARN could ask CoverOps to use it. Keep the one CoverOps gives you; don't reuse it across organisations.
-- Choose `read_write` only if you want CoverOps to act for you, and tag only the resources it may touch.
+- Choose `read_write` only if you want CoverOps to act for you, and tag only the resources it may touch. Put it on a second role: call the module again with `role_name = "CoverOpsWrite"` and leave `CoverOpsAccess` read-only, so you can remove write access without losing the scan.
 - Remove access any time: `terraform destroy`, or delete the role in IAM.
 
 ## Support
