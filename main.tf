@@ -31,6 +31,14 @@ resource "aws_iam_role" "coverops" {
       Condition = { StringEquals = { "sts:ExternalId" = var.external_id } }
     }]
   })
+
+  lifecycle {
+    precondition {
+      # Without this, asking for the disk-encryption fix on a read_only role quietly does nothing.
+      condition     = !var.allow_disk_encryption_fix || var.access_level == "read_write"
+      error_message = "allow_disk_encryption_fix = true needs access_level = \"read_write\"; on a read-only role it would do nothing."
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "coverops" {

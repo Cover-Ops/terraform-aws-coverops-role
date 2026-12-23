@@ -72,15 +72,20 @@ Then paste `module.coverops.role_arn` into CoverOps. Full example: [`examples/ba
 | `environment` | `production`, `staging` or `development` | required |
 | `owner` | Team or email that answers for this account | required |
 | `access_level` | `read_only`, or `read_write` for actions on resources tagged `coverops:managed=true` | `read_only` |
-| `allow_disk_encryption_fix` | Let CoverOps turn on default disk encryption for a region after you approve it (`read_write` only) | `false` |
+| `allow_disk_encryption_fix` | Let CoverOps turn on default disk encryption for a region after you approve it. Needs `access_level = "read_write"`; on a read-only role Terraform refuses the plan rather than quietly ignoring it | `false` |
 | `trusted_principal` | The CoverOps identity that assumes the role | CoverOps' control-plane role (`arn:aws:iam::007576455930:role/CoverOpsControlPlane`) |
 | `role_name` | Name of the role | `CoverOpsAccess` |
+| `role_path` | IAM path, if your account files vendor roles under one (e.g. `/vendors/`) | `/` |
+| `permissions_boundary` | ARN of a permissions boundary your account requires on new roles | `null` |
 | `project` | Value of the Project tag | `coverops` |
 | `cost_centre` | Budget line for the CostCentre tag | `engineering` |
 | `extra_tags` | More tags on the role | `{}` |
 
 ## Outputs
 `role_arn`: paste it into CoverOps.
+
+## Test it offline
+`terraform test` checks the policies without AWS credentials, resources or cost: the trust policy requires the External ID, `read_only` holds nothing but `Describe*`, `Get*` and `List*`, every `read_write` statement that can change something is fenced by a tag condition or a CoverOps-named resource, the disk-encryption policy appears only when asked for, and a placeholder External ID or an account-root `trusted_principal` is refused. Needs Terraform 1.7+ (the module itself runs on 1.6).
 
 ## Good to know
 - Apply it once per AWS account you connect. IAM is global, so the region doesn't matter.

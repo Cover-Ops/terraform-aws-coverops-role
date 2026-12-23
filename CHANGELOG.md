@@ -2,6 +2,16 @@
 
 Semantic versions. Every release lists its sandbox test result.
 
+## Unreleased
+- `trusted_principal` must be one IAM role or user ARN. An account-root ARN or a wildcard is refused: either would let every identity in that account read this one, which is the opposite of what the External ID is for.
+- `external_id` must be 16-1224 characters from the set AWS allows. A short or empty value used to reach IAM and weaken the only thing standing between the role's ARN and anyone who learns it.
+- `role_name`, `role_path` and `permissions_boundary` are validated against IAM's own formats, and `owner` may not be blank.
+- `allow_disk_encryption_fix = true` with `access_level = "read_only"` now stops the plan instead of silently doing nothing.
+- `terraform test` suite (plan only, no credentials, no resources, no cost): the trust policy requires the External ID, `read_only` holds nothing but `Describe*`, `Get*` and `List*`, every `read_write` statement that can change something is fenced by a tag condition or a CoverOps-named resource, and the disk-encryption policy appears only when asked for.
+- README: the inputs table was missing `role_path` and `permissions_boundary`, which have existed since 1.1.0.
+- No change to the policies in `policies/`, which are generated from the platform.
+- Sandbox test: **not run** (no AWS account touched in this change).
+
 ## 2.7.0 (2026-12-22)
 - Read-write policy adds what the security fixes need, each only on resources tagged `coverops:managed=true`: `ec2:RevokeSecurityGroupIngress`, `ec2:AuthorizeSecurityGroupIngress` (the undo), `ec2:ModifyInstanceMetadataOptions` and `s3:PutBucketPublicAccessBlock`. For a bucket, AWS checks the tag only after you turn on ABAC for that bucket; without it AWS refuses the change. `s3:GetBucketAbac` is a read, to see whether it is on.
 - New optional input `allow_disk_encryption_fix`, **off by default**: a separate policy that lets CoverOps turn on default disk encryption for a region after you approve it. AWS cannot limit this by tag.
