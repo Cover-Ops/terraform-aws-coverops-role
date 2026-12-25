@@ -80,22 +80,74 @@ run "disk_encryption_fix_is_a_separate_opt_in_policy" {
   }
 }
 
-run "rejects_a_placeholder_external_id" {
+run "defaults_share_every_group_and_drop_nothing" {
+  command = plan
+
+  assert {
+    condition     = jsondecode(aws_iam_role_policy.coverops.policy) == jsondecode(file("${path.module}/policies/read_only.json"))
+    error_message = "With shared_groups left alone, the read policy must be exactly policies/read_only.json."
+  }
+}
+
+run "defaults_keep_the_whole_read_write_policy" {
   command = plan
 
   variables {
-    external_id = "changeme"
+    access_level = "read_write"
   }
 
-  expect_failures = [var.external_id]
+  assert {
+    condition     = jsondecode(aws_iam_role_policy.coverops.policy) == jsondecode(file("${path.module}/policies/read_write.json"))
+    error_message = "With shared_groups left alone, the read_write policy must be exactly policies/read_write.json."
+  }
 }
 
-run "rejects_trusting_a_whole_account" {
+run "a_group_you_leave_out_is_not_in_the_policy" {
   command = plan
 
+  variables {
+    access_level  = "read_write"
+    shared_groups = ["network"]
+  }
+
+  assert {
+    condition = !anytrue([
+      for a in flatten([for s in jsondecode(aws_iam_role_policy.coverops.policy).Statement : s.Action]) :
+      can(regex("^(rds|logs|lambda|iam:List|iam:Get|guardduty|s3:List|s3:PutLifecycle)", a))
+    ])
+    error_message = "Databases, logs, apps, security and storage were left out, so none of their actions may be allowed."
+  }
+
+  assert {
+    condition = alltrue([
+      for a in ["ec2:DescribeInstances", "elasticloadbalancing:DescribeLoadBalancers"] :
+      contains(jsondecode(aws_iam_role_policy.coverops.policy).Statement[0].Action, a)
+    ])
+    error_message = "Core and the groups you share must stay."
+  }
+}
+
+run "rejects_an_unknown_group" {
+  command = plan
+
+  variables {
+    shared_groups = ["database"]
+  }
+
+  expect_failures = [var.shared_groups]
+}
+
+run "an_account_root_is_not_trusted" {
+  command = plan
   variables {
     trusted_principal = "arn:aws:iam::007576455930:root"
   }
-
   expect_failures = [var.trusted_principal]
+}
+
+run "an_aws_managed_boundary_is_accepted" {
+  command = plan
+  variables {
+    permissions_boundary = "arn:aws:iam::aws:policy/PowerUserAccess"
+  }
 }

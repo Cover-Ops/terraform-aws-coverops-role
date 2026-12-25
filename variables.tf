@@ -20,6 +20,16 @@ variable "access_level" {
   }
 }
 
+variable "shared_groups" {
+  description = "Which services CoverOps may read, besides servers, disks and the bill (core), which are always shared. Leave one out and AWS refuses CoverOps there."
+  type        = set(string)
+  default     = ["databases", "storage", "network", "apps", "data", "logs", "security"]
+  validation {
+    condition     = length(setsubtract(var.shared_groups, ["core", "databases", "storage", "network", "apps", "data", "logs", "security"])) == 0
+    error_message = "shared_groups takes only: databases, storage, network, apps, data, logs, security."
+  }
+}
+
 variable "allow_disk_encryption_fix" {
   description = "Let CoverOps turn on default disk encryption for a region after you approve it (read_write only). AWS cannot limit this by tag."
   type        = bool
@@ -63,8 +73,8 @@ variable "permissions_boundary" {
   type        = string
   default     = null
   validation {
-    condition     = var.permissions_boundary == null || can(regex("^arn:aws[a-z-]*:iam::[0-9]{12}:policy/", coalesce(var.permissions_boundary, "x")))
-    error_message = "Give an IAM policy ARN, e.g. arn:aws:iam::111122223333:policy/VendorBoundary, or leave it null."
+    condition     = var.permissions_boundary == null || can(regex("^arn:aws[a-z-]*:iam::([0-9]{12}|aws):policy/", coalesce(var.permissions_boundary, "x")))
+    error_message = "Give an IAM policy ARN, e.g. arn:aws:iam::<account id>:policy/VendorBoundary, or leave it null."
   }
 }
 

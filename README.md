@@ -2,7 +2,7 @@
 
 A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your AWS account and find savings: read-only by default, protected by an External ID. It holds the same policy the CoverOps connect wizard and CloudFormation template show. Terraform ≥ 1.6 or OpenTofu ≥ 1.6, AWS provider 6.x. Apache 2.0.
 
-> Status: **v2.7.0, tested on 2026-12-22**: applied with `access_level = "read_write"` and `allow_disk_encryption_fix = true` (so IAM accepted every policy), re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. We also checked on real AWS that each new action is refused on untagged resources. v2.7.0 adds four write actions for security fixes, limited to tagged resources, and one optional policy, off by default, for default disk encryption; trust and the read-only policy are unchanged. Run `terraform plan` before you apply it to your account.
+> Status: **v2.8.0, tested on 2026-12-26**: applied with `access_level = "read_write"` and `allow_disk_encryption_fix = true` (so IAM accepted every policy), re-planned with no changes and destroyed on a sandbox AWS account, nothing left behind. v2.8.0 adds nine read-only actions and one optional input, `shared_groups`, to choose which services CoverOps may read. Left alone, it shares everything, as before. The trust policy and every write action are unchanged. Run `terraform plan` before you apply it to your account.
 
 ## What it creates
 
@@ -17,9 +17,31 @@ A CoverOps Marketplace kit. The IAM role the CoverOps Platform uses to read your
 ## What CoverOps can read
 EC2 (instances, volumes, snapshots, addresses, images, NAT gateways, reservations), your AWS Organization and its account list, RDS instances and clusters, S3 bucket names, location, tags and lifecycle rules (never object contents), load balancers, the Lambda function list (with each function's settings, but not its environment variables or code), CloudWatch metrics, Cost Explorer costs, forecasts and recommendations, Savings Plans, EKS clusters, Auto Scaling groups, and resource tags.
 
-Since v2.6.0 it also reads what the security checks need: IAM user names, their access key IDs, ages and last use (never a secret key), whether they have MFA and a password, the password policy, security group rules, CloudTrail, Config, flow log and encryption settings, whether buckets are public, certificate names and expiry dates, GuardDuty findings, and service limits. It lists VPN connections, Global Accelerator, FSx, DMS, WorkSpaces, EMR and MemoryDB. AWS returns the user name with each WorkSpace; CoverOps does not store it. The full list is in [`policies/read_only.json`](policies/read_only.json).
+Since v2.6.0 it also reads what the security checks need: IAM user names, their access key IDs, ages and last use (never a secret key), whether they have MFA and a password, the password policy, security group rules, CloudTrail, Config, flow log and encryption settings, whether buckets are public, certificate names and expiry dates, GuardDuty findings, and service limits. It lists VPN connections, Global Accelerator, FSx, DMS, WorkSpaces, EMR and MemoryDB. AWS returns the user name with each WorkSpace; CoverOps does not store it.
+
+Since v2.8.0 it also reads how much of your Savings Plans and reservations you use, and lists Transfer Family servers, Athena capacity reservations, Network Firewall firewalls (not their rules) and Route 53 Resolver endpoints. The full list is in [`policies/read_only.json`](policies/read_only.json).
 
 Be aware: `ecs:DescribeTaskDefinition` returns the whole task definition, **including the environment variables you set in it**. If you keep secrets there in plain text, CoverOps can read them; keep secrets in Secrets Manager or SSM Parameter Store (referenced by `secrets`), which this role cannot read.
+
+## Choosing what CoverOps may read
+Servers, disks, usage figures and the bill are always shared: there is no scan without them. Everything else is shared by default, and you can leave groups out:
+
+```hcl
+  shared_groups = ["databases", "storage"] # leaves out network, apps, data, logs and security
+```
+
+| Group | What CoverOps reads | Without it |
+|---|---|---|
+| `core` (always) | EC2 servers, disks, snapshots and IP addresses, their usage figures, and what AWS charged. | CoverOps cannot scan an account without these. |
+| `databases` | RDS, DynamoDB, ElastiCache, MemoryDB, Redshift and DMS: size, settings and usage. Never the data inside. | Idle and oversized databases are not found. |
+| `storage` | S3 bucket settings, EFS, FSx, Transfer Family and AWS Backup. Never the files inside. | Old backups and buckets without clean-up rules are not found. |
+| `network` | Load balancers, VPN, endpoints, transit gateways, Network Firewall, CloudFront and Route 53. | Load balancers and network links nobody uses are not found. |
+| `apps` | EKS, ECS, ECR, Lambda, App Runner, Elastic Beanstalk, Amplify and Lightsail. Never your code. | Empty clusters and unused app hosting are not found. |
+| `data` | SageMaker, OpenSearch, Kafka, Amazon MQ, Kinesis, EMR, Athena capacity and WorkSpaces. | Idle AI endpoints and data clusters are not found. |
+| `logs` | Log group settings and alarm settings. Never the log lines. | Logs kept forever and orphaned alarms are not found. |
+| `security` | User and key ages, open ports, public buckets, encryption, certificates and audit trails. Never keys or secret values. | Security checks do not run. |
+
+The choice is in the role's own policy, so AWS refuses the reads you leave out. With `access_level = "read_write"` it also removes the tagged write actions of those groups. A few read-write permissions stay whatever you choose: Auto Scaling groups, resizing, volume restore, off-hours schedules, and the reads `cloudwatch:DescribeAlarms` and `s3:GetBucketAbac`.
 
 ## What read-write can change
 Every action in [`policies/read_write.json`](policies/read_write.json) beyond the read-only list, and its limit:
@@ -54,7 +76,7 @@ The role carries `Project` (default `coverops`), `Environment`, `Owner`, `CostCe
 
 ```hcl
 module "coverops" {
-  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.7.0"
+  source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.8.0"
 
   external_id = "<the External ID from Cloud accounts → Add account>"
   environment = "production"
@@ -72,7 +94,8 @@ Then paste `module.coverops.role_arn` into CoverOps. Full example: [`examples/ba
 | `environment` | `production`, `staging` or `development` | required |
 | `owner` | Team or email that answers for this account | required |
 | `access_level` | `read_only`, or `read_write` for actions on resources tagged `coverops:managed=true` | `read_only` |
-| `allow_disk_encryption_fix` | Let CoverOps turn on default disk encryption for a region after you approve it. Needs `access_level = "read_write"`; on a read-only role Terraform refuses the plan rather than quietly ignoring it | `false` |
+| `shared_groups` | Which services CoverOps may read besides `core`: any of `databases`, `storage`, `network`, `apps`, `data`, `logs`, `security` | all of them |
+| `allow_disk_encryption_fix` | Let CoverOps turn on default disk encryption for a region after you approve it (`read_write` only) | `false` |
 | `trusted_principal` | The CoverOps identity that assumes the role | CoverOps' control-plane role (`arn:aws:iam::007576455930:role/CoverOpsControlPlane`) |
 | `role_name` | Name of the role | `CoverOpsAccess` |
 | `role_path` | IAM path, if your account files vendor roles under one (e.g. `/vendors/`) | `/` |
@@ -85,7 +108,7 @@ Then paste `module.coverops.role_arn` into CoverOps. Full example: [`examples/ba
 `role_arn`: paste it into CoverOps.
 
 ## Test it offline
-`terraform test` checks the policies without AWS credentials, resources or cost: the trust policy requires the External ID, `read_only` holds nothing but `Describe*`, `Get*` and `List*`, every `read_write` statement that can change something is fenced by a tag condition or a CoverOps-named resource, the disk-encryption policy appears only when asked for, and a placeholder External ID or an account-root `trusted_principal` is refused. Needs Terraform 1.7+ (the module itself runs on 1.6).
+`terraform test` checks the policies without AWS credentials, resources or cost: the trust policy requires the External ID, `read_only` holds nothing but `Describe*`, `Get*` and `List*`, every `read_write` statement that can change something is limited by a tag condition or a CoverOps-named resource, the disk-encryption policy appears only when asked for, and a service group you leave out is not in the policy. Needs Terraform 1.7+ (the module itself runs on 1.6).
 
 ## Good to know
 - Apply it once per AWS account you connect. IAM is global, so the region doesn't matter.
@@ -95,3 +118,6 @@ Then paste `module.coverops.role_arn` into CoverOps. Full example: [`examples/ba
 
 ## Support
 Open an issue on GitHub, or write to CoverOps support from the platform.
+
+## Trademarks
+Not affiliated with, endorsed by or sponsored by the owners of AWS, Terraform, OpenTofu and GitHub. These names are used only to describe what the kit works with; any trademarks belong to their owners.

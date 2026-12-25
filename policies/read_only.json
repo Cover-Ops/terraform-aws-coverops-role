@@ -37,6 +37,8 @@
         "ce:GetCostForecast",
         "ce:GetReservationCoverage",
         "ce:GetSavingsPlansCoverage",
+        "ce:GetSavingsPlansUtilization",
+        "ce:GetReservationUtilization",
         "ce:GetSavingsPlansPurchaseRecommendation",
         "ce:GetReservationPurchaseRecommendation",
         "savingsplans:DescribeSavingsPlans",
@@ -137,7 +139,14 @@
         "workspaces:DescribeWorkspacesConnectionStatus",
         "elasticmapreduce:ListClusters",
         "elasticmapreduce:ListInstances",
-        "memorydb:DescribeClusters"
+        "memorydb:DescribeClusters",
+        "transfer:ListServers",
+        "transfer:DescribeServer",
+        "athena:ListCapacityReservations",
+        "athena:GetCapacityAssignmentConfiguration",
+        "network-firewall:ListFirewalls",
+        "network-firewall:DescribeFirewall",
+        "route53resolver:ListResolverEndpoints"
       ],
       "Resource": "*"
     }

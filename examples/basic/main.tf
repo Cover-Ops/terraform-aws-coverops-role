@@ -5,11 +5,14 @@ provider "aws" {
 
 module "coverops" {
   source = "../.."
-  # After publishing: source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.7.0"
+  # After publishing: source = "github.com/Cover-Ops/terraform-aws-coverops-role?ref=v2.8.0"
 
   external_id = "paste-the-external-id-from-coverops"
   environment = "production"
   owner       = "platform@acme.example"
+
+  # Everything is shared unless you choose. To leave groups out, list only the ones to share:
+  # shared_groups = ["databases", "storage", "network"]
 }
 
 output "role_arn" {

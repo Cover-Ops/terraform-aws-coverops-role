@@ -1,0 +1,484 @@
+{
+  "ec2:DescribeInstances": [
+    "core"
+  ],
+  "ec2:DescribeVolumes": [
+    "core"
+  ],
+  "ec2:DescribeSnapshots": [
+    "core"
+  ],
+  "ec2:DescribeAddresses": [
+    "core"
+  ],
+  "ec2:DescribeRegions": [
+    "core"
+  ],
+  "ec2:DescribeInstanceTypes": [
+    "core"
+  ],
+  "ec2:DescribeImages": [
+    "core"
+  ],
+  "ec2:DescribeReservedInstances": [
+    "core"
+  ],
+  "ec2:DescribeNatGateways": [
+    "core"
+  ],
+  "ec2:DescribeSpotPriceHistory": [
+    "core"
+  ],
+  "organizations:DescribeOrganization": [
+    "core"
+  ],
+  "organizations:ListAccounts": [
+    "core"
+  ],
+  "rds:DescribeDBInstances": [
+    "databases"
+  ],
+  "rds:DescribeDBClusters": [
+    "databases"
+  ],
+  "rds:DescribeDBSnapshots": [
+    "databases"
+  ],
+  "s3:ListAllMyBuckets": [
+    "storage",
+    "security"
+  ],
+  "s3:GetBucketLocation": [
+    "storage",
+    "security"
+  ],
+  "s3:GetBucketTagging": [
+    "storage"
+  ],
+  "s3:GetLifecycleConfiguration": [
+    "storage"
+  ],
+  "elasticloadbalancing:DescribeLoadBalancers": [
+    "network"
+  ],
+  "elasticloadbalancing:DescribeTargetGroups": [
+    "network"
+  ],
+  "elasticloadbalancing:DescribeTargetHealth": [
+    "network"
+  ],
+  "lambda:ListFunctions": [
+    "apps"
+  ],
+  "lambda:ListProvisionedConcurrencyConfigs": [
+    "apps"
+  ],
+  "cloudwatch:GetMetricData": [
+    "core"
+  ],
+  "cloudwatch:ListMetrics": [
+    "core"
+  ],
+  "logs:DescribeLogGroups": [
+    "logs"
+  ],
+  "logs:ListTagsForResource": [
+    "logs"
+  ],
+  "ce:GetCostAndUsage": [
+    "core"
+  ],
+  "ce:GetCostForecast": [
+    "core"
+  ],
+  "ce:GetReservationCoverage": [
+    "core"
+  ],
+  "ce:GetSavingsPlansCoverage": [
+    "core"
+  ],
+  "ce:GetSavingsPlansUtilization": [
+    "core"
+  ],
+  "ce:GetReservationUtilization": [
+    "core"
+  ],
+  "ce:GetSavingsPlansPurchaseRecommendation": [
+    "core"
+  ],
+  "ce:GetReservationPurchaseRecommendation": [
+    "core"
+  ],
+  "savingsplans:DescribeSavingsPlans": [
+    "core"
+  ],
+  "eks:ListClusters": [
+    "apps"
+  ],
+  "eks:DescribeCluster": [
+    "apps"
+  ],
+  "eks:ListNodegroups": [
+    "apps"
+  ],
+  "eks:ListFargateProfiles": [
+    "apps"
+  ],
+  "autoscaling:DescribeAutoScalingGroups": [
+    "core"
+  ],
+  "tag:GetResources": [
+    "core"
+  ],
+  "route53:ListHostedZones": [
+    "network"
+  ],
+  "route53:ListHealthChecks": [
+    "network"
+  ],
+  "elasticache:DescribeCacheClusters": [
+    "databases"
+  ],
+  "amplify:ListApps": [
+    "apps"
+  ],
+  "amplify:ListBranches": [
+    "apps"
+  ],
+  "amplify:ListJobs": [
+    "apps"
+  ],
+  "es:ListDomainNames": [
+    "data"
+  ],
+  "es:DescribeDomains": [
+    "data"
+  ],
+  "redshift:DescribeClusters": [
+    "databases"
+  ],
+  "dynamodb:ListTables": [
+    "databases"
+  ],
+  "dynamodb:DescribeTable": [
+    "databases"
+  ],
+  "ecs:ListClusters": [
+    "apps"
+  ],
+  "ecs:ListServices": [
+    "apps"
+  ],
+  "ecs:DescribeServices": [
+    "apps"
+  ],
+  "ecs:DescribeTaskDefinition": [
+    "apps"
+  ],
+  "sagemaker:ListEndpoints": [
+    "data"
+  ],
+  "sagemaker:DescribeEndpoint": [
+    "data"
+  ],
+  "sagemaker:DescribeEndpointConfig": [
+    "data"
+  ],
+  "sagemaker:ListNotebookInstances": [
+    "data"
+  ],
+  "cloudfront:ListDistributions": [
+    "network"
+  ],
+  "ecr:DescribeRepositories": [
+    "apps"
+  ],
+  "ecr:GetLifecyclePolicy": [
+    "apps"
+  ],
+  "ecr:DescribeImages": [
+    "apps"
+  ],
+  "elasticfilesystem:DescribeFileSystems": [
+    "storage"
+  ],
+  "elasticfilesystem:DescribeLifecycleConfiguration": [
+    "storage"
+  ],
+  "backup:ListBackupVaults": [
+    "storage"
+  ],
+  "backup:ListBackupPlans": [
+    "storage"
+  ],
+  "backup:ListRecoveryPointsByBackupVault": [
+    "storage"
+  ],
+  "ec2:DescribeVpcEndpoints": [
+    "network"
+  ],
+  "ec2:DescribeTransitGatewayAttachments": [
+    "network"
+  ],
+  "cloudwatch:DescribeAlarms": [
+    "logs"
+  ],
+  "kms:ListKeys": [
+    "security"
+  ],
+  "kms:DescribeKey": [
+    "security"
+  ],
+  "s3:GetBucketVersioning": [
+    "storage"
+  ],
+  "secretsmanager:ListSecrets": [
+    "security"
+  ],
+  "apprunner:ListServices": [
+    "apps"
+  ],
+  "elasticbeanstalk:DescribeEnvironments": [
+    "apps"
+  ],
+  "lightsail:GetBundles": [
+    "apps"
+  ],
+  "lightsail:GetRelationalDatabaseBundles": [
+    "apps"
+  ],
+  "lightsail:GetInstances": [
+    "apps"
+  ],
+  "lightsail:GetDisks": [
+    "apps"
+  ],
+  "lightsail:GetStaticIps": [
+    "apps"
+  ],
+  "lightsail:GetRelationalDatabases": [
+    "apps"
+  ],
+  "lightsail:GetLoadBalancers": [
+    "apps"
+  ],
+  "kafka:ListClustersV2": [
+    "data"
+  ],
+  "mq:ListBrokers": [
+    "data"
+  ],
+  "kinesis:ListStreams": [
+    "data"
+  ],
+  "kinesis:DescribeStreamSummary": [
+    "data"
+  ],
+  "iam:GetAccountSummary": [
+    "security"
+  ],
+  "iam:GetAccountPasswordPolicy": [
+    "security"
+  ],
+  "iam:ListUsers": [
+    "security"
+  ],
+  "iam:ListMFADevices": [
+    "security"
+  ],
+  "iam:ListAccessKeys": [
+    "security"
+  ],
+  "iam:GetAccessKeyLastUsed": [
+    "security"
+  ],
+  "iam:GetLoginProfile": [
+    "security"
+  ],
+  "iam:ListAttachedUserPolicies": [
+    "security"
+  ],
+  "iam:ListUserPolicies": [
+    "security"
+  ],
+  "s3:GetAccountPublicAccessBlock": [
+    "security"
+  ],
+  "s3:GetBucketPublicAccessBlock": [
+    "security"
+  ],
+  "s3:GetBucketPolicyStatus": [
+    "security"
+  ],
+  "s3:GetBucketAcl": [
+    "security"
+  ],
+  "ec2:DescribeSecurityGroups": [
+    "security"
+  ],
+  "ec2:DescribeVpcs": [
+    "security"
+  ],
+  "ec2:DescribeFlowLogs": [
+    "security"
+  ],
+  "ec2:GetEbsEncryptionByDefault": [
+    "security"
+  ],
+  "cloudtrail:DescribeTrails": [
+    "security"
+  ],
+  "cloudtrail:GetTrailStatus": [
+    "security"
+  ],
+  "config:DescribeConfigurationRecorderStatus": [
+    "security"
+  ],
+  "access-analyzer:ListAnalyzers": [
+    "security"
+  ],
+  "kms:GetKeyRotationStatus": [
+    "security"
+  ],
+  "guardduty:ListDetectors": [
+    "security"
+  ],
+  "guardduty:GetDetector": [
+    "security"
+  ],
+  "guardduty:ListFindings": [
+    "security"
+  ],
+  "guardduty:GetFindings": [
+    "security"
+  ],
+  "compute-optimizer:GetEC2InstanceRecommendations": [
+    "core"
+  ],
+  "acm:ListCertificates": [
+    "security"
+  ],
+  "acm:DescribeCertificate": [
+    "security"
+  ],
+  "ec2:DescribeInstanceStatus": [
+    "core"
+  ],
+  "rds:DescribePendingMaintenanceActions": [
+    "databases"
+  ],
+  "servicequotas:GetServiceQuota": [
+    "security"
+  ],
+  "ec2:DescribeVpnConnections": [
+    "network"
+  ],
+  "globalaccelerator:ListAccelerators": [
+    "network"
+  ],
+  "globalaccelerator:ListListeners": [
+    "network"
+  ],
+  "globalaccelerator:ListEndpointGroups": [
+    "network"
+  ],
+  "fsx:DescribeFileSystems": [
+    "storage"
+  ],
+  "dms:DescribeReplicationInstances": [
+    "databases"
+  ],
+  "dms:DescribeReplicationTasks": [
+    "databases"
+  ],
+  "workspaces:DescribeWorkspaces": [
+    "data"
+  ],
+  "workspaces:DescribeWorkspacesConnectionStatus": [
+    "data"
+  ],
+  "elasticmapreduce:ListClusters": [
+    "data"
+  ],
+  "elasticmapreduce:ListInstances": [
+    "data"
+  ],
+  "memorydb:DescribeClusters": [
+    "databases"
+  ],
+  "transfer:ListServers": [
+    "storage"
+  ],
+  "transfer:DescribeServer": [
+    "storage"
+  ],
+  "athena:ListCapacityReservations": [
+    "data"
+  ],
+  "athena:GetCapacityAssignmentConfiguration": [
+    "data"
+  ],
+  "network-firewall:ListFirewalls": [
+    "network"
+  ],
+  "network-firewall:DescribeFirewall": [
+    "network"
+  ],
+  "route53resolver:ListResolverEndpoints": [
+    "network"
+  ],
+  "ec2:StopInstances": [
+    "core"
+  ],
+  "ec2:StartInstances": [
+    "core"
+  ],
+  "ec2:CreateSnapshot": [
+    "core"
+  ],
+  "ec2:DeleteVolume": [
+    "core"
+  ],
+  "ec2:ModifyVolume": [
+    "core"
+  ],
+  "logs:PutRetentionPolicy": [
+    "logs"
+  ],
+  "logs:DeleteRetentionPolicy": [
+    "logs"
+  ],
+  "rds:StopDBInstance": [
+    "databases"
+  ],
+  "rds:StartDBInstance": [
+    "databases"
+  ],
+  "ec2:CreateTags": [
+    "core"
+  ],
+  "ec2:DeleteTags": [
+    "core"
+  ],
+  "ec2:DeleteSnapshot": [
+    "core"
+  ],
+  "ec2:ReleaseAddress": [
+    "core"
+  ],
+  "ec2:RevokeSecurityGroupIngress": [
+    "core"
+  ],
+  "ec2:AuthorizeSecurityGroupIngress": [
+    "core"
+  ],
+  "ec2:ModifyInstanceMetadataOptions": [
+    "core"
+  ],
+  "s3:PutBucketPublicAccessBlock": [
+    "storage"
+  ],
+  "s3:PutLifecycleConfiguration": [
+    "storage"
+  ]
+}

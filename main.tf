@@ -12,6 +12,19 @@ locals {
     ManagedBy   = "terraform"
     Kit         = "coverops/aws-coverops-role"
   })
+
+  # Only the service groups you share, plus core. policies/service_groups.json says which groups each action is in.
+  shared  = setunion(["core"], var.shared_groups)
+  groups  = jsondecode(file("${path.module}/policies/service_groups.json"))
+  grouped = ["CoverOpsReadOnly", "CoverOpsTaggedWriteOnly", "CoverOpsS3Lifecycle"] # statements the choice applies to
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      for s in jsondecode(file("${path.module}/policies/${var.access_level}.json")).Statement : merge(s, {
+        Action = [for a in s.Action : a if !contains(local.grouped, s.Sid) || length(setintersection(local.groups[a], local.shared)) > 0]
+      }) if !contains(local.grouped, s.Sid) || anytrue([for a in s.Action : length(setintersection(local.groups[a], local.shared)) > 0])
+    ]
+  })
 }
 
 resource "aws_iam_role" "coverops" {
@@ -44,7 +57,7 @@ resource "aws_iam_role" "coverops" {
 resource "aws_iam_role_policy" "coverops" {
   name   = "CoverOpsAccess"
   role   = aws_iam_role.coverops.id
-  policy = file("${path.module}/policies/${var.access_level}.json")
+  policy = local.policy
 }
 
 # Optional and off by default: a switch for a whole region, which AWS cannot limit by tag.
